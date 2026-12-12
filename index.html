@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Великие люди России</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    min-height: 100vh;
+    color: #eee;
+    padding: 40px 20px;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  header { text-align: center; margin-bottom: 40px; }
+
+  h1 {
+    font-size: 2.4em;
+    color: #ffd700;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  .subtitle { color: #aab; font-style: italic; font-size: 1.05em; }
+
+  .layout { display: flex; gap: 30px; align-items: flex-start; }
+
+  /* --- Список людей --- */
+  .people-list {
+    flex: 0 0 280px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,215,0,0.25);
+    border-radius: 14px;
+    padding: 18px;
+    position: sticky;
+    top: 20px;
+  }
+
+  .people-list h2 {
+    font-size: 1em;
+    color: #ffd700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+
+  .person-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    color: #ccc;
+    font-family: inherit;
+    font-size: 1.05em;
+    padding: 12px 14px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+
+  .person-btn:hover {
+    background: rgba(255,215,0,0.08);
+    color: #fff;
+    border-color: rgba(255,215,0,0.3);
+  }
+
+  .person-btn.active {
+    background: rgba(255,215,0,0.15);
+    color: #ffd700;
+    border-color: #ffd700;
+  }
+
+  .person-btn .years {
+    display: block;
+    font-size: 0.78em;
+    color: #8899bb;
+    margin-top: 3px;
+  }
+
+  /* --- Биография --- */
+  .bio-card {
+    flex: 1;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,215,0,0.3);
+    border-radius: 14px;
+    padding: 36px 40px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+    animation: fadeIn 0.4s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .bio-name {
+    font-size: 2em;
+    color: #ffd700;
+    margin-bottom: 6px;
+  }
+
+  .bio-tag {
+    display: inline-block;
+    background: #ffd700;
+    color: #1a1a2e;
+    font-size: 0.8em;
+    font-weight: bold;
+    padding: 4px 14px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .bio-years { color: #8899bb; margin-bottom: 20px; font-style: italic; }
+
+  .bio-text p { line-height: 1.75; margin-bottom: 14px; font-size: 1.05em; }
+
+  .bio-facts {
+    margin-top: 22px;
+    padding: 18px 20px;
+    background: rgba(255,215,0,0.07);
+    border-left: 4px solid #ffd700;
+    border-radius: 0 10px 10px 0;
+  }
+
+  .bio-facts h3 {
+    color: #ffd700;
+    font-size: 1em;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .bio-facts ul { list-style: none; }
+
+  .bio-facts li {
+    padding-left: 22px;
+    position: relative;
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+
+  .bio-facts li::before {
+    content: "★";
+    position: absolute;
+    left: 0;
+    color: #ffd700;
+    font-size: 0.85em;
+  }
+
+  .hint { text-align: center; color: #8899bb; padding: 60px 20px; font-style: italic; }
+
+  footer {
+    text-align: center;
+    margin-top: 40px;
+    color: #556;
+    font-size: 0.85em;
+  }
+
+  @media (max-width: 760px) {
+    .layout { flex-direction: column; }
+    .people-list { position: static; flex: none; width: 100%; }
+    .bio-card { padding: 26px 22px; }
+    h1 { font-size: 1.7em; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Великие люди России</h1>
+    <p class="subtitle">Выберите человека из списка — и узнайте его биографию</p>
+  </header>
+
+  <div class="layout">
+    <nav class="people-list">
+      <h2>Список людей</h2>
+      <div id="people-buttons"></div>
+    </nav>
+
+    <main class="bio-card" id="bio-card">
+      <p class="hint">Выберите имя слева, чтобы прочитать биографию 👈</p>
+    </main>
+  </div>
+
+  <footer>Сайт о великих людях России · 2026</footer>
+</div>
+
+<script>
+const people = {
+  mendeleev: {
+    name: "Дмитрий Иванович Менделеев",
+    tag: "Наука · Химия",
+    years: "1834 — 1907",
+    bio: [
+      "Русский учёный-химик и энциклопедист, автор периодического закона химических элементов. Родился в Тобольске, был последним, семнадцатым ребёнком в семье директора гимназии.",
+      "Окончил Главный педагогический институт в Петербурге, а в 23 года стал профессором Петербургского университета. Преподавал химию, физику, экономику и даже воздухоплавание.",
+      "В 1869 году опубликовал периодический закон, который расположил все известные элементы в одну таблицу — и предсказал существование ещё не открытых. Сегодня таблица Менделеева висит в каждой химической школе мира."
+    ],
+    facts: [
+      "Периодический закон открыт в 1869 году",
+      "Предсказал свойства галлия, скандия и германия до их открытия",
+      "Написал классический учебник «Основы химии»",
+      "Занимался нефтяной промышленностью и метрологией"
+    ]
+  },
+  gagarin: {
+    name: "Юрий Алексеевич Гагарин",
+    tag: "Космос",
+    years: "1934 — 1968",
+    bio: [
+      "Первый человек в мире, побывавший в космосе. Родился в Смоленской области в семье колхозника, учился в ремесленном училище, затем в аэроклубе — с неба и началась его звёздная судьба.",
+      "12 апреля 1961 года на корабле «Восток-1» Гагарин облетел Землю за 108 минут. Его знаменитое «Поехали!» стало символом целой эпохи.",
+      "После полёта стал самой узнаваемой улыбкой планеты: объездил десятки стран, готовил новых космонавтов. Погиб в авиакатастрофе в 34 года — но его имя навсегда вписано в историю космонавтики."
+    ],
+    facts: [
+      "Первый полёт человека в космос — 12 апреля 1961 года",
+      "Звание Героя Советского Союза",
+      "Облетел Землю за 108 минут",
+      "День космонавтики 12 апреля отмечается в его честь"
+    ]
+  },
+  tolstoy: {
+    name: "Лев Николаевич Толстой",
+    tag: "Литература",
+    years: "1828 — 1910",
+    bio: [
+      "Великий русский писатель и мыслитель, автор «Войны и мира» и «Анны Карениной». Родился в усадьбе Ясная Поляна под Тулой, где провёл большую часть жизни.",
+      "Участвовал в Крымской войне, после чего начал писать — и уже первые книги («Севастопольские рассказы», «Война и мир») принесли ему славу лучшего романиста эпохи.",
+      "В зрелые годы пережил духовный перелом: писал философские трактаты, выступал за простую жизнь и ненасилие. Его идеи повлияли на Ганди и Мартина Лютера Кинга."
+    ],
+    facts: [
+      "Роман-эпопея «Война и мир» — о судьбах России в 1812 году",
+      "Основал школу для крестьянских детей в Ясной Поляне",
+      "Его идеи ненасилия повлияли на мировую мысль",
+      "Похоронен в Ясной Поляне, могила — памятник ЮНЕСКО"
+    ]
+  },
+  chaikovsky: {
+    name: "Пётр Ильич Чайковский",
+    tag: "Музыка",
+    years: "1840 — 1893",
+    bio: [
+      "Великий русский композитор, чья музыка звучит на сценах всего мира. Родился в Воткинске, сначала служил чиновником, но в 23 года оставил карьеру ради музыки.",
+      "Окончил Петербургскую консерваторию, преподавал в Москве. писал симфонии, оперы и балеты, в которых соединил русскую душу и европейское мастерство.",
+      "Его балеты «Лебединое озеро», «Щелкунчик» и «Спящая красавица» стали эталоном жанра, а опера «Евгений Онегин» — символом русской оперы."
+    ],
+    facts: [
+      "Балет «Лебединое озеро» — самый исполняемый в мире",
+      "Автор «Щелкунчика» и «Спящей красавицы»",
+      "Первая русская опера мирового уровня — «Евгений Онегин»",
+      "Шестая симфония «Патетическая» — его прощание с миром"
+    ]
+  },
+  pushkin: {
+    name: "Александр Сергеевич Пушкин",
+    tag: "Литература",
+    years: "1799 — 1837",
+    bio: [
+      "Солнце русской поэзии и создатель современного русского литературного языка. Родился в Москве, с детства писал стихи и ещё в лицее поражал учителей талантом.",
+      "Автор поэмы «Руслан и Людмила», романа в стихах «Евгений Онегин», драмы «Борис Годунов» и десятков сказок, которые знает каждый ребёнок.",
+      "Прожил всего 37 лет, но успел создать язык, на котором мы говорим и сегодня. Погиб на дуэли, защищая честь семьи."
+    ],
+    facts: [
+      "«Евгений Онегин» — энциклопедия русской жизни",
+      "Сказки Пушкина знает каждый ребёнок в России",
+      "Создал современный русский литературный язык",
+      "Погиб на дуэли в 1837 году"
+    ]
+  },
+  korolev: {
+    name: "Сергей Павлович Королёв",
+    tag: "Космос · Инженерия",
+    years: "1907 — 1966",
+    bio: [
+      "Главный конструктор советской космической программы — человек, благодаря которому Земля увидела первый спутник и первого космонавта. Родился в Житомире, с юности увлекался планеризмом и ракетами.",
+      "Руководил созданием первой межконтинентальной ракеты Р-7, с которой 4 октября 1957 года стартовал первый искусственный спутник Земли, а затем и полёт Гагарина.",
+      "Его имя при жизни держали в тайне — мир знал его просто как «Главного конструктора». Умер в 1966 году, не дожив до триумфа своих учеников на Луне."
+    ],
+    facts: [
+      "Руководил запуском первого спутника в 1957 году",
+      "Под его руководством полетел первый человек в космос",
+      "Создатель ракеты Р-7 — родоначальницы всех современных ракет",
+      "Его имя носили город, улицы и кратер на Луне"
+    ]
+  }
+};
+
+const buttonsBox = document.getElementById("people-buttons");
+const bioCard = document.getElementById("bio-card");
+
+function showBio(key) {
+  const p = people[key];
+  bioCard.innerHTML = `
+    <h2 class="bio-name">${p.name}</h2>
+    <span class="bio-tag">${p.tag}</span>
+    <p class="bio-years">${p.years}</p>
+    <div class="bio-text">${p.bio.map(s => `<p>${s}</p>`).join("")}</div>
+    <div class="bio-facts">
+      <h3>Ключевые факты</h3>
+      <ul>${p.facts.map(f => `<li>${f}</li>`).join("")}</ul>
+    </div>`;
+  // Перезапуск анимации появления
+  bioCard.style.animation = "none";
+  void bioCard.offsetWidth;
+  bioCard.style.animation = "";
+  // Подсветка активной кнопки
+  document.querySelectorAll(".person-btn").forEach(b => b.classList.remove("active"));
+  const btn = document.getElementById("btn-" + key);
+  if (btn) btn.classList.add("active");
+}
+
+Object.keys(people).forEach(key => {
+  const p = people[key];
+  const btn = document.createElement("button");
+  btn.className = "person-btn";
+  btn.id = "btn-" + key;
+  btn.innerHTML = `${p.name}<span class="years">${p.years}</span>`;
+  btn.addEventListener("click", () => showBio(key));
+  buttonsBox.appendChild(btn);
+});
+</script>
+</body>
+</html>
